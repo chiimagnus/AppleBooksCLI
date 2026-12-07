@@ -25,8 +25,7 @@ SKILL_SYNC="$REPO_ROOT/packaging/npm/sync-installed-skill.mjs"
 cd "$REPO_ROOT"
 
 for skill_dir in skills/applebookscli skills/applebookscli-zh; do
-  SKILL_VERSION=$(sed -n 's/^  cli_version: "\([^"]*\)"$/\1/p' "$skill_dir/SKILL.md")
-  [ "$SKILL_VERSION" = "$VERSION" ] || fail "$skill_dir/SKILL.md cli_version must match the release tag."
+  "$REPO_ROOT/Tests/PackagingTests/skill-smoke.sh" "$skill_dir"
 done
 
 mkdir -p "$BUILD_ROOT"

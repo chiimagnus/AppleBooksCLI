@@ -38,6 +38,9 @@ enum CLIEntrypoint {
         historyStore: OperationHistoryStore?,
         operationID: String? = nil
     ) -> Int32 {
+        guard validDiscovery(arguments) else {
+            return present(.usageInvalid("Invalid command-line arguments; use --help."), output: output)
+        }
         let command: any ParsableCommand
         do {
             command = try AppleBooksCLI.parseAsRoot(arguments)
@@ -52,6 +55,35 @@ enum CLIEntrypoint {
             historyStore: historyStore,
             operationID: operationID
         )
+    }
+
+    // ArgumentParser's clean-exit help can otherwise accept an unknown path
+    // or silently discard operational arguments. Resolve discovery against
+    // the existing command tree before any business state is accessed.
+    private static func validDiscovery(_ arguments: [String]) -> Bool {
+        let options = Array(arguments.prefix(while: { $0 != "--" }))
+        let flags = ["--help", "-h", "--version"]
+        let path: [String]
+        if arguments.first == "help" {
+            path = Array(arguments.dropFirst())
+        } else if options.contains(where: { flags.contains($0) }) {
+            guard options.count == arguments.count,
+                  let last = options.last, flags.contains(last),
+                  options.filter({ flags.contains($0) }).count == 1 else {
+                return false
+            }
+            path = Array(options.dropLast())
+        } else {
+            return true
+        }
+        var command: any ParsableCommand.Type = AppleBooksCLI.self
+        for token in path {
+            guard let child = command.configuration.subcommands.first(where: {
+                $0.configuration.commandName == token
+            }) else { return false }
+            command = child
+        }
+        return true
     }
 
     static func runParsed(

@@ -14,7 +14,7 @@ Git tag 是 release version owner：
   打包时只精简发布副本的符号，随后重新签名；保留构建目录中的符号用于诊断。
 - 未注入版本的自定义 Release 构建仍可读取和操作已有云父对象，但首次创建会安全拒绝。
 
-双语 Skill 的 `metadata.cli_version` 必须与 release tag 一致；release build 会校验。
+双语 Skill 不维护独立的 CLI 版本号；release build 校验 Skill 结构，具体命令能力以实际发行 binary 的帮助为准。
 
 从 **v0.5.0** 起，发行包只包含 CLI，不再打包 PDF Worker，`pdf` 命令与 PDF 高亮/导出均移除。
 **v0.4.2 及更早版本**是最后支持 PDF 的系列；既有 tag 与发行产物不回溯修改。

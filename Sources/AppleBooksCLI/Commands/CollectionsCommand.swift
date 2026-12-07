@@ -5,7 +5,13 @@ import Foundation
 struct CollectionsCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "collections",
-        abstract: "List, inspect, search, and read Apple Books collections.",
+        abstract: "Read and manage Apple Books collections.",
+        discussion: """
+        Discover exact collection IDs and book asset IDs first. Local primary keys are explicit alternatives.
+        For membership writes, select exactly one --collection/--collection-pk and one --book/--book-pk.
+        Inspect changed, committed and warningCodes; committed warnings are not permission to replay.
+        For multiple changes, sync once after the batch if any changed. See sync and history help.
+        """,
         subcommands: [
             CollectionsListCommand.self,
             CollectionsGetCommand.self,

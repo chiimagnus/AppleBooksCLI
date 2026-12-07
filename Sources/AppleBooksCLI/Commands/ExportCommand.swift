@@ -88,7 +88,14 @@ struct ExportRunWarning: Codable, Equatable, Sendable {
 struct ExportCommand: ParsableCommand, CLIOutputRunnable {
     static let configuration = CommandConfiguration(
         commandName: "export",
-        abstract: "Export Apple Books EPUB annotations."
+        abstract: "Export Apple Books EPUB annotations.",
+        discussion: """
+        Without a book selector, exports all eligible EPUB annotations. Use Markdown for
+        reading or archival JSON for original annotation/CFI fidelity. The output path is
+        required. Only use --overwrite always when replacement is intended; per-document
+        replacement requires a managed destination. Inspect destination, disposition,
+        documentCount, warningCount and warnings, then verify the produced files.
+        """
     )
 
     @Option(name: .long, help: "Export format: markdown (default) or archival json.")

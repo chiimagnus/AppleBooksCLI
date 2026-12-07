@@ -6,7 +6,16 @@ import Foundation
 struct AnnotationsCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "annotations",
-        abstract: "Query and inspect Apple Books annotations.",
+        abstract: "Read and manage Apple Books annotations.",
+        discussion: """
+        Use an exact UUID or an explicit local primary key, not both. Discover missing identities first.
+        Mutations require authorization. changed=false means no change; committed=true means
+        the local write is already committed. Inspect warningCodes before any retry.
+        Use --sync for one change requiring current-Mac acknowledgement. For multiple changes,
+        sync once after the batch if any changed. See sync --help and history --help.
+        If an existing highlight disappears after EPUB replacement, inspect book identity and
+        reader cache; do not recreate it blindly.
+        """,
         subcommands: [
             AnnotationsListCommand.self,
             AnnotationsGetCommand.self,
@@ -254,7 +263,13 @@ struct AnnotationsContextCommand: ParsableCommand, CLIOutputRunnable {
 struct AnnotationsUpdateNoteCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "update-note",
-        abstract: "Set an annotation note from stdin, or clear it explicitly."
+        abstract: "Set an annotation note from stdin, or clear it explicitly.",
+        discussion: """
+        Provide the complete replacement note through stdin (UTF-8, at most 64 KiB),
+        or use --clear without input. To append, read the current note and combine first.
+        Example: applebookscli annotations update-note UUID < note.txt
+        Replace UUID with the exact identity. See annotations --help for mutation outcomes.
+        """
     )
 
     @Argument(help: "Exact annotation UUID.")
@@ -315,7 +330,13 @@ struct AnnotationsUpdateNoteCommand: ParsableCommand, CLIOutputRunnable, Operati
 struct AnnotationsSetCreatedAtCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "set-created-at",
-        abstract: "Restore a highlight's original creation time and record this restoration as a modification."
+        abstract: "Restore a highlight's original creation time and record this restoration as a modification.",
+        discussion: """
+        Use an exact existing annotation UUID and a timezone-bearing RFC3339 instant.
+        The instant must not be in the future. The UUID, selection and note remain unchanged;
+        the modification time advances to the restoration time. Matching dates are a no-op.
+        See annotations --help for committed warnings and sync behavior.
+        """
     )
 
     @Argument(help: "Exact annotation UUID.")
@@ -374,7 +395,11 @@ struct AnnotationsSetCreatedAtCommand: ParsableCommand, CLIOutputRunnable, Opera
 struct AnnotationsDeleteCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "delete",
-        abstract: "Soft-delete one annotation so it can be restored later."
+        abstract: "Soft-delete one annotation so it can be restored later.",
+        discussion: """
+        Soft-deletes an existing annotation. Use restore only while its tombstone exists.
+        See annotations --help for mutation outcomes; do not replay committed warnings.
+        """
     )
 
     @Argument(help: "Exact annotation UUID.")
@@ -429,7 +454,11 @@ struct AnnotationsDeleteCommand: ParsableCommand, CLIOutputRunnable, OperationHi
 struct AnnotationsRestoreCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "restore",
-        abstract: "Restore one existing soft-deleted user annotation."
+        abstract: "Restore one existing soft-deleted user annotation.",
+        discussion: """
+        Restores an existing tombstone, not a missing annotation. See annotations --help
+        for mutation outcomes; verify the exact UUID after the operation.
+        """
     )
 
     @Argument(help: "Exact annotation UUID.")

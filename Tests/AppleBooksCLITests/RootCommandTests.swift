@@ -24,6 +24,27 @@ struct RootCommandTests {
     }
 
     @Test
+    func malformedDiscoveryFailsBeforeOperationalState() {
+        for args in [
+            ["unknown", "--help"], ["--help", "books"], ["help", "unknown"],
+            ["help", "annotations", "unknown"], ["help", "books list"],
+            ["annotations", "create", "--help", "extra"],
+            ["annotations", "create", "--input", "/nonexistent", "--help"],
+            ["books", "--help", "list"], ["--version", "--help"],
+        ] {
+            var stdout = ""
+            var stderr = ""
+            let code = CLIEntrypoint.run(
+                arguments: args,
+                output: CLIOutput(stdout: { stdout = $0 }, stderr: { stderr = $0 })
+            )
+            #expect(code == CLIProcessExit.usageInvalid.rawValue, "\(args)")
+            #expect(stdout.isEmpty)
+            #expect(stderr.contains("usage_invalid"))
+        }
+    }
+
+    @Test
     func versionDoesNotRequireOperationalState() {
         var stdout = ""
         var stderr = ""

@@ -110,7 +110,12 @@ struct ReadingRecentCommand: ReadingStatusLeaf {
 struct ReadingPositionCommand: ParsableCommand, CLIOutputRunnable {
     static let configuration = CommandConfiguration(
         commandName: "position",
-        abstract: "Resolve the current bookmarked reading position when it maps to an actionable chapter."
+        abstract: "Resolve the current bookmarked reading position when it maps to an actionable chapter.",
+        discussion: """
+        Output includes chapterOrder only for a real bookmark mapped to the current
+        table of contents. Use the same book and returned chapterOrder with content chapter.
+        An unavailable position is not a guessed page or chapter.
+        """
     )
 
     @Argument(help: "Exact Apple Books asset ID.")

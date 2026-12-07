@@ -6,6 +6,10 @@ struct ContentCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "content",
         abstract: "Inspect EPUB content.",
+        discussion: """
+        Only readable local EPUB content is supported. Do not force hydration or bypass DRM.
+        For paged results, pass the returned cursor unchanged with the same selectors and order.
+        """,
         subcommands: [
             ContentMetadataCommand.self,
             ContentCoverCommand.self,

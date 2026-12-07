@@ -24,6 +24,48 @@ struct CLICapabilityReachabilityTests {
     }
 
     @Test
+    func versionedDiscoveryUsesActualExecutableWithoutLibraryState() throws {
+        let harness = try ReachabilityHarness(repositoryRoot: repositoryRoot())
+        defer { harness.remove() }
+        let leaves = try reachabilityAnchors(at: repositoryRoot().appendingPathComponent(
+            "Tests/Fixtures/Parity/capability-anchors.json"
+        )).values.flatMap(\.cliHelpArgs)
+        let paths = Set(leaves.flatMap { args in
+            let command = args.prefix(while: { !$0.hasPrefix("--") })
+            return (0...command.count).map { Array(command.prefix($0)) }
+        })
+        for path in paths {
+            let primary = try harness.run(path + ["--help"])
+            let short = try harness.run(path + ["-h"])
+            let alias = try harness.run(["help"] + path)
+            for result in [primary, short, alias] {
+                #expect(result.status == 0)
+                #expect(result.stderr.isEmpty)
+                #expect(result.stdout.contains("USAGE:"))
+            }
+            #expect(primary.stdout == short.stdout)
+            #expect(primary.stdout == alias.stdout)
+        }
+        for args in [
+            ["no-such-command", "--help"], ["help", "annotations", "no-such-command"],
+            ["annotations", "create", "--input", "/nonexistent", "--help"],
+            ["export", "--help", "--output", "/nonexistent"],
+        ] {
+            let result = try harness.run(args)
+            #expect(result.status == 64)
+            #expect(result.stdout.isEmpty)
+            #expect(result.stderr.contains("usage_invalid"))
+        }
+        let create = try harness.run(["annotations", "create", "--help"])
+        for term in ["annotations", "changedCount", "preflight_failed", "syncRequired",
+                     "application_version_unavailable", "cloud_projection_failed"] {
+            #expect(create.stdout.contains(term))
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: harness.home.path).isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: harness.cwd.path).isEmpty)
+    }
+
+    @Test
     func staleCommandFlagAndMissingRequiredMappingFailClosed() throws {
         let root = repositoryRoot()
         let harness = try ReachabilityHarness(repositoryRoot: root)

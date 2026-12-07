@@ -189,3 +189,11 @@ public identity；调用方仍通过普通 guarded command 执行反操作。
 修改 exit/error taxonomy、stdout/stderr placement、JSON envelope/result identity、cursor、
 doctor presentation、history persistence/inverse 或 operation-ID replay contract 时更新本文。
 Evidence 由 CLI contract/output/history/cursor/doctor tests 与 `scripts/ci-gates.sh` 提供。
+
+
+## CLI 帮助发现
+
+根级、命令组与具体命令帮助来自当前 executable 的 ArgumentParser 命令树。
+`--help` / `-h` 与 `help <command path>` 在访问业务资源前完成；
+未知路径或混合操作参数的帮助请求返回 usage_invalid。帮助包含必要输入格式、结果与恢复语义，
+不重复在 Skill 维护命令表。现有 process/fixture tests 负责验证分发与输出契约。

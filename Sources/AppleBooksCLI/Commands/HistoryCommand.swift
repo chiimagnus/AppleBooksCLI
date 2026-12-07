@@ -6,6 +6,13 @@ struct HistoryCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "history",
         abstract: "Inspect recent AppleBooksCLI write and sync operation history.",
+        discussion: """
+        For retryable mutation, restore or root sync, generate a fresh lowercase UUID per
+        logical request as APPLEBOOKSCLI_OPERATION_ID; reuse it for transport retries.
+        On operation_replay_blocked, inspect history get for that UUID. An incomplete record
+        has unknown outcome; reconcile against actual state before a new operation ID.
+        An inverse is usable only when inverse.available=true and the user authorizes it.
+        """,
         subcommands: [
             HistoryListCommand.self,
             HistoryGetCommand.self,

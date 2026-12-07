@@ -68,6 +68,15 @@ grep -Fx -- "-y skills@1.5.23 update applebookscli applebookscli-zh -g -y" "$NPX
 CLI="$PREFIX/bin/applebookscli"
 [ "$(cd / && "$CLI" --version)" = "$EXPECTED_VERSION" ] || fail "npm-installed CLI version mismatch."
 (cd / && "$CLI" --help >/dev/null)
+# Validate the shipped binary, not the source checkout's help.
+"$CLI" annotations create --help > "$SMOKE_ROOT/create-help.txt"
+grep -Fq changedCount "$SMOKE_ROOT/create-help.txt"
+grep -Fq cloud_projection_failed "$SMOKE_ROOT/create-help.txt"
+if "$CLI" unknown-command --help > "$SMOKE_ROOT/bad-help.stdout" 2> "$SMOKE_ROOT/bad-help.stderr"; then
+  fail "unknown help path unexpectedly succeeded."
+fi
+[ ! -s "$SMOKE_ROOT/bad-help.stdout" ] || fail "invalid help emitted data."
+grep -Fq usage_invalid "$SMOKE_ROOT/bad-help.stderr"
 
 PACKAGE_ROOT="$PREFIX/lib/node_modules/@chiimagnus/applebookscli"
 [ "$(xcrun lipo -archs "$CLI")" = arm64 ] || \

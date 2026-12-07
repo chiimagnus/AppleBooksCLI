@@ -4,7 +4,13 @@ import ArgumentParser
 struct SyncCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "sync",
-        abstract: "Send pending Apple Books changes and wait for acknowledgement on this Mac."
+        abstract: "Send pending Apple Books changes and wait for acknowledgement on this Mac.",
+        discussion: """
+        Use after pending changes; for a batch of writes, sync once if any changed.
+        No-op batches do not require sync. Inspect status, acknowledged, pending counts
+        and warningCodes. Acknowledgement on this Mac does not prove another device has
+        rendered the change. See history --help for retry protection.
+        """
     )
 
     @OptionGroup var global: GlobalOptions

@@ -5,6 +5,17 @@ import Darwin
 import Foundation
 
 struct AnnotationCreateInput: Decodable {
+    static let help = """
+        Select exactly one --book (asset ID) or --book-pk. Input must be a regular
+        JSON file, at most 8 MiB, with an annotations array of 1...500 entries.
+        Example: {"annotations":[{"text":"Example selection","chapterOrder":1}]}
+        Each entry requires nonblank text (at most 1 MiB UTF-8). Optional fields:
+        chapterOrder and occurrence (positive integers), prefix, suffix, color
+        (green/blue/yellow/pink/purple; default yellow), underline (boolean, default false),
+        note (nonblank or null; at most 10,000 characters and 64 KiB),
+        createdAt (RFC3339 with timezone, not in the future). No raw CFI.
+        """
+
     struct Entry: Decodable {
         let text: String
         let chapterOrder: Int?
@@ -245,7 +256,11 @@ enum AnnotationCreateCommandOutput: Encodable {
 struct AnnotationsRepairSyncCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "repair-sync",
-        abstract: "Reproject an existing committed annotation UUID without inserting a new local highlight."
+        abstract: "Reproject an existing committed annotation UUID without inserting a new local highlight.",
+        discussion: """
+        Use the existing committed UUID after a cloud_projection_failed warning.
+        Check verified in the result; never create a replacement highlight to repair projection.
+        """
     )
     @Argument(help: "Exact existing annotation UUID.") var uuid: String
     @OptionGroup var global: GlobalOptions
@@ -282,7 +297,15 @@ struct AnnotationsRepairSyncCommand: ParsableCommand, CLIOutputRunnable, Operati
 struct AnnotationsPreviewCommand: ParsableCommand, CLIOutputRunnable {
     static let configuration = CommandConfiguration(
         commandName: "preview",
-        abstract: "Validate EPUB text selections and existing highlights without writing anything."
+        abstract: "Validate EPUB text selections and existing highlights without writing anything.",
+        discussion: """
+        \(AnnotationCreateInput.help)
+
+        Output: status, complete, itemCount and items. Each item has a status, with
+        candidateCount, existingUUID and recoveryHint where applicable. Resolve missing,
+        ambiguous or conflicting selections. ready does not verify cloud readiness.
+        No mutation or operation-history entry is created.
+        """
     )
     @Option(name: .long, help: "Exact Apple Books book asset ID.") var book: String?
     @Option(name: .customLong("book-pk"), help: "Explicit local book primary key.") var bookPK: Int64?
@@ -324,7 +347,20 @@ struct AnnotationsPreviewCommand: ParsableCommand, CLIOutputRunnable {
 struct AnnotationsCreateCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "create",
-        abstract: "Create native EPUB highlights from a validated JSON input."
+        abstract: "Create native EPUB highlights from a validated JSON input.",
+        discussion: """
+        \(AnnotationCreateInput.help)
+
+        Preview the same selectors and input first. Existing matching highlights are no-ops;
+        duplicate imports do not replace their dates. First native cloud-parent creation
+        requires a versioned build; application_version_unavailable requires a normal build.
+        One entry returns a mutation result. For a batch, inspect complete, status,
+        items (annotationUUID and warningCodes), changedCount and syncRequired even at exit 0:
+        partial and preflight_failed do not mean all entries were created.
+        --sync is single-entry only. Repair cloud_projection_failed on the existing UUID,
+        then sync once if changes occurred. Reconcile incomplete history with preview and
+        get/list before retrying; never blindly replay the batch.
+        """
     )
     @Option(name: .long, help: "Exact Apple Books book asset ID.") var book: String?
     @Option(name: .customLong("book-pk"), help: "Explicit local book primary key.") var bookPK: Int64?

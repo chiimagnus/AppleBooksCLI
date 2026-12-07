@@ -39,7 +39,13 @@ struct BackupsListCommand: ParsableCommand, CLIOutputRunnable {
 struct BackupsRestoreCommand: ParsableCommand, CLIOutputRunnable, OperationHistoryRecordable {
     static let configuration = CommandConfiguration(
         commandName: "restore",
-        abstract: "Restore a library backup by its opaque backupID."
+        abstract: "Restore a library backup by its opaque backupID.",
+        discussion: """
+        Use an opaque backupID returned by list or known to remain valid; the newest-ten
+        list is only a discovery window. Restoring changes the library. The result includes
+        a new safetyBackupID and verification status. Inspect verified and warningCodes
+        before retrying or starting any further recovery.
+        """
     )
 
     @Argument(help: "Exact opaque backupID for an existing library backup; it need not appear in the current newest-10 list.")
